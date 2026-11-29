@@ -45,7 +45,7 @@ Node 20+ / npm 10+ 기준. `node_modules`, `dist` 는 커밋하지 않습니다.
 | `svf.memos.v1` | `{ [videoId]: string }` 벤치마킹 메모 |
 | `svf.favorites.v1` | `{ [videoId]: { savedAt, video } }` 즐겨찾기(영상 스냅샷 포함) |
 | `svf.viewMode.v1` | `card` \| `table` |
-| `svf.filters.v1` | 마지막 필터(검색어 제외) |
+| `svf.filters.v2` | 마지막 필터(검색어 제외). 기본값이 바뀌면 버전을 올릴 것 |
 | `svf.studio.v1` | 제작 스튜디오 설정 전체 |
 | `svf.quota.v1` | `{ day, units }` 오늘(태평양 시간) 이 브라우저에서 쓴 API 할당량 추정치 |
 

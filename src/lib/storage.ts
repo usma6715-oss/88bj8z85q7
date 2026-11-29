@@ -47,7 +47,8 @@ export const STORAGE_KEYS = {
   memos: 'svf.memos.v1',
   favorites: 'svf.favorites.v1',
   viewMode: 'svf.viewMode.v1',
-  filters: 'svf.filters.v1',
+  // v2: 기본 정렬이 '채널 평균 대비'로 바뀌어 예전 저장값(구독자 대비)을 버리기 위해 버전 올림
+  filters: 'svf.filters.v2',
   studio: 'svf.studio.v1',
   quota: 'svf.quota.v1',
 } as const
