@@ -3,18 +3,15 @@
 > 구독자는 작은데 조회수는 폭발한 **YouTube 쇼츠 아웃라이어**를 찾아 벤치마킹하는 개인용 대시보드.
 > 뷰트랩·블링·1of10 같은 아웃라이어 분석 툴의 핵심 흐름과, 알파컷류의 **쇼츠 제작 워크플로우**를 한 화면에 담았습니다.
 
-**🌐 라이브 사이트:** <https://usma6715-oss.github.io/Short-viral-finder/>
-**📦 저장소:** <https://github.com/usma6715-oss/Short-viral-finder>
-
-> 저장소 이름이 `shorts-viral-finder` 로 바뀌면 라이브 주소도 `https://usma6715-oss.github.io/shorts-viral-finder/` 가 됩니다.
-> 빌드 경로(`base: './'`)가 상대 경로라 **이름을 바꿔도 코드 수정 없이 그대로 동작**합니다.
+> 링크를 아는 사람만 쓰는 **개인용 사이트**라 라이브 주소는 여기에 적지 않습니다.
+> 빌드 경로(`base: './'`)가 상대 경로라 저장소 이름을 바꿔도 코드 수정 없이 그대로 동작합니다.
 
 ---
 
 ## ⚡ 3줄 실행 (PC · 터미널)
 
 ```bash
-git clone https://github.com/usma6715-oss/Short-viral-finder.git && cd Short-viral-finder
+git clone <이 저장소 주소> && cd <저장소 폴더>
 npm install
 npm run dev
 ```
@@ -129,7 +126,7 @@ GitHub에서 아래 한 번만 지정하면 바로 사이트가 열립니다.
 
 > **Settings → Pages → Build and deployment → Source: `Deploy from a branch` → Branch: `gh-pages` / `(root)` → Save**
 
-1~2분 뒤 <https://usma6715-oss.github.io/Short-viral-finder/> 가 열립니다.
+1~2분 뒤 `https://<아이디>.github.io/<저장소 이름>/` 이 열립니다.
 
 ### (선택) Actions 자동 배포로 전환
 

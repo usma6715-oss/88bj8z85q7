@@ -11,7 +11,7 @@ import {
   uid,
 } from '../data/studio'
 import { copyText } from '../lib/clipboard'
-import { CheckIcon, CopyIcon, ExternalIcon, PlusIcon, ScissorsIcon, TrashIcon } from './Icons'
+import { CheckIcon, CopyIcon, PlusIcon, ScissorsIcon, TrashIcon } from './Icons'
 
 interface Props {
   config: StudioConfig
@@ -506,15 +506,7 @@ export default function Studio({ config, onChange, onToast, onGoFinder }: Props)
               저장됩니다.
             </li>
           </ol>
-          <a
-            href="https://github.com/usma6715-oss/Short-viral-finder"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-rose-300 hover:text-rose-200"
-          >
-            저장소 · CLAUDE.md 보기
-            <ExternalIcon className="h-3 w-3" />
-          </a>
+          <p className="mt-2.5 text-[10.5px] text-zinc-600">작업 규칙은 저장소의 CLAUDE.md 에 정리되어 있습니다.</p>
         </div>
       </div>
     </div>

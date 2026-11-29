@@ -3,8 +3,8 @@
 이 문서는 **클로드코드(Claude Code)** 가 이 저장소에서 작업할 때 읽는 프로젝트 컨텍스트입니다.
 사용자(최재혁 / `@usma6715-oss`)가 PC에서 `claude` 를 실행해 이 프로젝트를 이어서 개발합니다.
 
-- 라이브: <https://usma6715-oss.github.io/Short-viral-finder/>
-- 저장소: <https://github.com/usma6715-oss/Short-viral-finder>
+- 링크를 아는 사람만 쓰는 개인용 사이트. **라이브 주소·저장소 이름을 README, 코드, 커밋 메시지에 적지 말 것**
+  (저장소가 공개라 주소가 그대로 노출됨). 라이브 주소는 `https://<아이디>.github.io/<저장소 이름>/`.
 
 ---
 
@@ -177,8 +177,8 @@ touch /tmp/gh-pages/.nojekyll && cd /tmp/gh-pages && git init -b gh-pages \
 ```bash
 npm run build                      # 타입 검사까지 포함. PR 전 필수
 npx tsc --noEmit                   # 타입만
-gh run list -R usma6715-oss/Short-viral-finder      # 배포 상태
-gh run watch -R usma6715-oss/Short-viral-finder     # 배포 로그 따라가기
+gh run list      # 배포 상태 (저장소 폴더 안에서)
+gh run watch     # 배포 로그 따라가기
 ```
 
 ## 9. 하지 말 것

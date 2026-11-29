@@ -617,14 +617,6 @@ export default function App() {
               <ScissorsIcon className="h-3 w-3" />
               자동화
             </button>
-            <a
-              href="https://github.com/usma6715-oss/Short-viral-finder"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-zinc-300"
-            >
-              GitHub
-            </a>
           </div>
         </div>
       </footer>
