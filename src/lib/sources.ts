@@ -8,16 +8,20 @@ export interface SourcePlatform {
   label: string
   /** 키워드 → 검색 URL */
   url: (q: string) => string
+  /** 로그인해야 검색 결과가 보이는 곳 (2026-11 확인) */
+  needsLogin?: boolean
 }
 
 const enc = encodeURIComponent
 
+// 2026-11-29 직접 열어 확인: 유튜브·틱톡·빌리빌리·구글은 바로 결과, 인스타·X·더우인은 로그인 화면으로 이동.
+// 틱톡은 /search/video?q= 가 오류를 내고 /search?q= 가 정상.
 export const SOURCE_PLATFORMS: SourcePlatform[] = [
   { id: 'youtube', label: '유튜브', url: (q) => `https://www.youtube.com/results?search_query=${enc(q)}` },
-  { id: 'tiktok', label: '틱톡', url: (q) => `https://www.tiktok.com/search/video?q=${enc(q)}` },
-  { id: 'instagram', label: '인스타그램', url: (q) => `https://www.instagram.com/explore/search/keyword/?q=${enc(q)}` },
-  { id: 'x', label: 'X', url: (q) => `https://x.com/search?q=${enc(q)}&f=media` },
-  { id: 'douyin', label: '더우인', url: (q) => `https://www.douyin.com/search/${enc(q)}?type=video` },
+  { id: 'tiktok', label: '틱톡', url: (q) => `https://www.tiktok.com/search?q=${enc(q)}` },
+  { id: 'instagram', label: '인스타그램', url: (q) => `https://www.instagram.com/explore/search/keyword/?q=${enc(q)}`, needsLogin: true },
+  { id: 'x', label: 'X', url: (q) => `https://x.com/search?q=${enc(q)}&f=media`, needsLogin: true },
+  { id: 'douyin', label: '더우인', url: (q) => `https://www.douyin.com/search/${enc(q)}?type=video`, needsLogin: true },
   { id: 'bilibili', label: '빌리빌리', url: (q) => `https://search.bilibili.com/video?keyword=${enc(q)}` },
   { id: 'google', label: '구글 동영상', url: (q) => `https://www.google.com/search?tbm=vid&q=${enc(q)}` },
   { id: 'naver', label: '네이버 동영상', url: (q) => `https://search.naver.com/search.naver?where=video&query=${enc(q)}` },

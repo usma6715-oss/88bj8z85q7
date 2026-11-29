@@ -52,8 +52,10 @@ export default function SourceFinder({ title, videoId, compact = false }: Props)
               target="_blank"
               rel="noopener noreferrer"
               className="chip"
+              title={p.needsLogin ? '로그인해야 결과가 보여요' : undefined}
             >
               {p.label}
+              {p.needsLogin && <span className="text-[9.5px] text-zinc-500">로그인</span>}
             </a>
           ) : (
             <span key={p.id} className="chip cursor-not-allowed opacity-40">

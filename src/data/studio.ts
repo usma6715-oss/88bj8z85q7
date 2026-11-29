@@ -65,6 +65,31 @@ export function buildStudioPrompt(config: StudioConfig): string {
     config.sourceViews != null && config.sourceSubs
       ? formatMultiplier(config.sourceViews / config.sourceSubs)
       : '-'
+  const hasLink = videoId != null
+
+  const refSection = hasLink
+    ? `- 링크: ${config.url.trim()}
+- 제목: ${config.title || '-'} / 채널: ${config.channel || '-'}
+- 조회수 ${config.sourceViews != null ? formatCount(config.sourceViews) : '-'} · 구독자 ${config.sourceSubs != null ? formatCount(config.sourceSubs) : '-'} · 구독자 대비 ${ratio}
+- 분석 방법: 영상 파일은 받지 말고 자막(대본)과 메타데이터만 받습니다.
+  \`yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs "ko.*,en.*" --sub-format vtt --write-info-json -o "backend/work/ref/%(id)s.%(ext)s" "${config.url.trim()}"\`
+  (자막이 없으면 제목·설명·길이만으로 분석)
+- 뽑아낼 것 → \`backend/work/ref/${videoId}_analysis.md\`
+  - 항목 수, 순위 공개 순서(예: 5위→1위), 항목당 길이(초)
+  - 첫 3초 후킹 문장의 구조(질문형/숫자형/반전형 등)
+  - 자막 위치·크기·강조 방식, 마무리 멘트(CTA)`
+    : `- 링크 없음${config.title ? ` (참고 제목: ${config.title})` : ''} — 분석 단계는 건너뛰고, 잘 되는 랭킹 쇼츠의 일반 구성으로 진행:
+  첫 3초 숫자형 후킹 → 하위 순위부터 1위까지 공개 → 1위에서 가장 길게 → 마지막 1초 CTA`
+
+  const steps = [
+    ...(hasLink ? ['참고 영상 자막·메타데이터 받기 → 구성 분석 파일 작성'] : []),
+    `대본 작성 → \`backend/work/${slug}/script.md\` (후킹 / 순위별 문장 / 마무리)`,
+    '내레이션 생성 → 순위별 길이에 맞춰 화면 타이밍 결정',
+    '화면 카드·스톡 컷 준비 → ffmpeg로 합성 + .ass 자막 번인',
+    `최종 \`backend/output/${slug}.mp4\` + \`backend/output/${slug}_credits.txt\``,
+  ]
+    .map((s, i) => `${i + 1}. ${s}`)
+    .join('\n')
 
   return `# 🏆 랭킹 쇼츠 자동 제작 요청 — ${topic || '(주제를 입력하세요)'}
 
@@ -73,16 +98,7 @@ export function buildStudioPrompt(config: StudioConfig): string {
 - 결과물은 내 대본 + 내 내레이션 + 직접 만든 화면으로 만드는 **새 영상**입니다.
 
 ## 1. 참고(벤치마킹) 영상
-- 링크: ${config.url || '(없음 — 구성 분석은 건너뛰고 일반적인 랭킹 쇼츠 구성으로 진행)'}
-- 제목: ${config.title || '-'} / 채널: ${config.channel || '-'}
-- 조회수 ${config.sourceViews != null ? formatCount(config.sourceViews) : '-'} · 구독자 ${config.sourceSubs != null ? formatCount(config.sourceSubs) : '-'} · 구독자 대비 ${ratio}
-- 분석 방법: 영상 파일은 받지 말고 자막(대본)과 메타데이터만 받습니다.
-  \`yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs "ko.*,en.*" --sub-format vtt --write-info-json -o "backend/work/ref/%(id)s.%(ext)s" "${config.url || '<URL>'}"\`
-  (자막이 없으면 제목·설명·길이만으로 분석)
-- 뽑아낼 것 → \`backend/work/ref/${videoId ?? 'ref'}_analysis.md\`
-  - 항목 수, 순위 공개 순서(예: 5위→1위), 항목당 길이(초)
-  - 첫 3초 후킹 문장의 구조(질문형/숫자형/반전형 등)
-  - 자막 위치·크기·강조 방식, 마무리 멘트(CTA)
+${refSection}
 
 ## 2. 내가 만들 쇼츠
 - 주제: ${topic || '(주제를 입력하세요)'}
@@ -99,11 +115,7 @@ ${config.memo.trim() ? `- 추가 요청: ${config.memo.trim()}\n` : ''}
 - 자막: 영상에 번인 (무음으로 봐도 이해되게)
 
 ## 4. 작업 순서
-1. 참고 영상 자막·메타데이터 받기 → 구성 분석 파일 작성
-2. 대본 작성 → \`backend/work/${slug}/script.md\` (후킹 / 순위별 문장 / 마무리)
-3. 내레이션 생성 → 순위별 길이에 맞춰 화면 타이밍 결정
-4. 화면 카드·스톡 컷 준비 → ffmpeg로 합성 + .ass 자막 번인
-5. 최종 \`backend/output/${slug}.mp4\` + \`backend/output/${slug}_credits.txt\`
+${steps}
 
 ## 5. 완료 보고
 - \`ffprobe\`로 해상도·길이 확인
