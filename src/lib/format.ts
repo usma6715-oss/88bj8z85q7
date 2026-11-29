@@ -1,6 +1,6 @@
 import type { Period, ShortVideo } from '../types'
 
-/** 떡상 배수 = 조회수 ÷ 구독자 수. 구독자 수 비공개면 null */
+/** 구독자 대비 배수 = 조회수 ÷ 구독자 수 (꿀통 찾기의 핵심 지표). 구독자 수 비공개면 null */
 export function multiplier(v: Pick<ShortVideo, 'viewCount' | 'subscriberCount'>): number | null {
   if (!v.subscriberCount || v.subscriberCount <= 0) return null
   return v.viewCount / v.subscriberCount
@@ -46,14 +46,6 @@ export function formatDuration(sec?: number): string {
   return `${m}:${s}`
 }
 
-/** 참여율 = (좋아요 + 댓글) ÷ 조회수 */
-export function engagementRate(
-  v: Pick<ShortVideo, 'likeCount' | 'commentCount' | 'viewCount'>,
-): number | null {
-  if (!v.viewCount || v.viewCount <= 0) return null
-  return (v.likeCount + v.commentCount) / v.viewCount
-}
-
 /** 1,234 → "1,234" / 12,000 → "1.2만" / 120,000,000 → "1.2억" */
 export function formatCount(n: number): string {
   if (!Number.isFinite(n) || n < 0) return '-'
@@ -75,16 +67,11 @@ export function formatMultiplier(m: number | null): string {
   return `${trimZero(m.toFixed(1))}x`
 }
 
-export function formatPercent(rate: number | null): string {
-  if (rate == null || !Number.isFinite(rate)) return '-'
-  return `${(rate * 100).toFixed(1)}%`
-}
-
 function trimZero(s: string): string {
   return s.replace(/\.0$/, '')
 }
 
-/** 떡상 배수 구간별 배지 색상 */
+/** 구독자 대비 배수 구간별 배지 색상 */
 export function multiplierTone(m: number | null): 'fire' | 'hot' | 'warm' | 'cool' {
   if (m == null) return 'cool'
   if (m >= 50) return 'fire'
@@ -108,15 +95,6 @@ export function formatRelativeDate(iso: string): string {
   const month = Math.floor(day / 30)
   if (month < 12) return `${month}개월 전`
   return `${Math.floor(day / 365)}년 전`
-}
-
-export function formatDate(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return '-'
-  const y = d.getFullYear()
-  const m = `${d.getMonth() + 1}`.padStart(2, '0')
-  const day = `${d.getDate()}`.padStart(2, '0')
-  return `${y}.${m}.${day}`
 }
 
 /** 기간 프리셋 → publishedAfter(ISO). 'all'이면 undefined */
@@ -155,26 +133,3 @@ export function isoDurationToSeconds(duration?: string): number {
     Number(m[4] ?? 0)
   )
 }
-
-export const PERIOD_LABELS: Record<Period, string> = {
-  '24h': '최근 24시간',
-  '7d': '최근 7일',
-  '30d': '최근 30일',
-  '90d': '최근 90일',
-  all: '전체 기간',
-}
-
-export const REGION_LABELS = {
-  KR: '한국 (KO)',
-  US: '글로벌 · 미국 (EN)',
-} as const
-
-export const SORT_LABELS = {
-  outlier: '채널 평균 대비순',
-  multiplier: '구독자 대비순',
-  vph: '시간당 조회수순',
-  views: '조회수순',
-  subs: '구독자 적은 순',
-  newest: '최신순',
-  engagement: '참여율순',
-} as const

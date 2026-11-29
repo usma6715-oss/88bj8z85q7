@@ -44,11 +44,8 @@ export function writeJson(key: string, value: unknown): void {
 
 export const STORAGE_KEYS = {
   apiKey: 'svf.apiKey.v1',
-  memos: 'svf.memos.v1',
-  favorites: 'svf.favorites.v1',
-  viewMode: 'svf.viewMode.v1',
-  // v2: 기본 정렬이 '채널 평균 대비'로 바뀌어 예전 저장값(구독자 대비)을 버리기 위해 버전 올림
-  filters: 'svf.filters.v2',
-  studio: 'svf.studio.v1',
+  // 구조·기본값이 바뀌면 버전을 올려 예전 저장값이 섞이지 않게 한다
+  filters: 'svf.filters.v3',
+  studio: 'svf.studio.v2',
   quota: 'svf.quota.v1',
 } as const

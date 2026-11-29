@@ -8,7 +8,7 @@ interface Props {
   onPreview: (video: ShortVideo) => void
 }
 
-/** 채널 파인더: 검색 결과를 채널 단위로 묶어 "떡상 중인 채널"을 찾는다 (추가 할당량 0) */
+/** 채널 보기: 검색 결과를 채널 단위로 묶어 "구독자는 적은데 터지는 채널"을 찾는다 (추가 할당량 0) */
 export default function ChannelList({ channels, onPreview }: Props) {
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -26,7 +26,7 @@ export default function ChannelList({ channels, onPreview }: Props) {
                   <h3 className="truncate text-[14px] font-bold text-zinc-50">{ch.channelName}</h3>
                   {isNew && <span className="badge bg-emerald-500/15 text-[10px] text-emerald-300">신생 채널</span>}
                   {ch.hits.length >= 2 && (
-                    <span className="badge bg-rose-500/15 text-[10px] text-rose-300">연속 떡상 {ch.hits.length}개</span>
+                    <span className="badge bg-rose-500/15 text-[10px] text-rose-300">꿀통 {ch.hits.length}개</span>
                   )}
                 </div>
                 <p className="mt-0.5 text-[11px] text-zinc-500">
@@ -56,8 +56,8 @@ export default function ChannelList({ channels, onPreview }: Props) {
                 </p>
               </div>
               <div className="border-x border-white/[0.06]">
-                <p className="text-[10px] text-zinc-500">최고 평균 대비</p>
-                <p className="text-[12px] font-bold text-rose-300">{formatMultiplier(ch.bestOutlier)}</p>
+                <p className="text-[10px] text-zinc-500">최고 구독자 대비</p>
+                <p className="text-[12px] font-bold text-rose-300">{formatMultiplier(ch.bestMultiplier)}</p>
               </div>
               <div>
                 <p className="text-[10px] text-zinc-500">찾은 영상 조회 합</p>

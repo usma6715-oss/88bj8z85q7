@@ -15,7 +15,7 @@ export function DemoBanner({ onOpenSettings, onOpenGuide }: DemoBannerProps) {
         <div>
           <p className="text-[13px] font-bold text-amber-100">데모 모드 — 지금 보이는 영상은 샘플 데이터입니다</p>
           <p className="mt-0.5 text-[11.5px] leading-relaxed text-amber-200/70">
-            무료 YouTube Data API v3 키를 등록하면 실제 쇼츠를 실시간으로 불러와 떡상 배수를 계산합니다. 필터·정렬·CSV·즐겨찾기는 지금 그대로 써 볼 수 있어요.
+            무료 YouTube Data API 키를 등록하면 실제 랭킹 쇼츠를 불러와 구독자는 적은데 조회수가 높은 영상부터 보여 줍니다.
           </p>
         </div>
       </div>
@@ -111,7 +111,7 @@ export function FirstSearchCta({ onSearch, loading }: { onSearch: () => void; lo
       <div>
         <p className="text-[14px] font-bold text-zinc-200">API 키가 연결되었습니다 🎉</p>
         <p className="mx-auto mt-1 max-w-md text-[12px] leading-relaxed text-zinc-500">
-          키워드를 넣고 검색하면 실제 쇼츠의 조회수·구독자·참여율을 가져와 떡상 배수를 계산합니다.
+          꿀통 찾기를 누르면 실제 쇼츠의 조회수·구독자를 가져와 구독자 대비 배수가 높은 순서로 보여 줍니다.
         </p>
       </div>
       <button type="button" onClick={onSearch} disabled={loading} className="btn-primary mt-1 h-9 px-4">

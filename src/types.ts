@@ -2,12 +2,12 @@
 
 export type Region = 'KR' | 'US'
 export type Period = '24h' | '7d' | '30d' | '90d' | 'all'
-export type SortKey = 'outlier' | 'multiplier' | 'vph' | 'views' | 'newest' | 'engagement' | 'subs'
-export type ViewMode = 'card' | 'table'
-export type Tab = 'all' | 'channels' | 'favorites'
+/** 꿀통 찾기 결과 보기: 영상 / 채널별 */
+export type Tab = 'videos' | 'channels'
+/** 상단 메뉴: finder = 꿀통 찾기, studio = 자동화 */
 export type AppView = 'finder' | 'studio'
 
-/** 떡상 파인더가 다루는 쇼츠 한 건 */
+/** 꿀통 찾기가 다루는 쇼츠 한 건 */
 export interface ShortVideo {
   id: string
   title: string
@@ -23,7 +23,7 @@ export interface ShortVideo {
   subscriberCount: number | null
   region: Region
   demo?: boolean
-  /** 재생 시간(초). 예전 즐겨찾기 스냅샷에는 없을 수 있음 */
+  /** 재생 시간(초) */
   durationSec?: number
   /** 채널 영상 1개당 평균 조회수 = 채널 총조회수 ÷ 영상 수 */
   channelAvgViews?: number | null
@@ -33,7 +33,7 @@ export interface ShortVideo {
   channelVideoCount?: number | null
 }
 
-/** 결과를 채널 단위로 묶은 요약 (채널 파인더 탭) */
+/** 결과를 채널 단위로 묶은 요약 (채널 보기) */
 export interface ChannelSummary {
   channelId: string
   channelName: string
@@ -43,56 +43,32 @@ export interface ChannelSummary {
   channelVideoCount: number | null
   hits: ShortVideo[]
   totalViews: number
-  bestOutlier: number | null
   bestMultiplier: number | null
-}
-
-export interface FavoriteEntry {
-  savedAt: string
-  video: ShortVideo
 }
 
 export interface Filters {
   query: string
   region: Region
   period: Period
-  /** 0 = 전체 */
+  /** 구독자 상한. 0 = 전체 */
   maxSubs: number
-  /** 0 = 전체 */
-  minViews: number
-  /** 0 = 전체 */
-  minMultiplier: number
-  /** 채널 개설 후 최대 일수. 0 = 전체 */
-  maxChannelAgeDays: number
-  sort: SortKey
 }
 
-/** ── 쇼츠 제작 스튜디오 ───────────────────────────── */
-
-export type TemplateId = 'two-line' | 'rank4'
-export type GenreId = 'variety' | 'ranking' | 'story' | 'tips' | 'reaction'
-export type LineRole = 'hook' | 'body' | 'comment' | 'cta'
-
-export interface SubtitleLine {
-  id: string
-  start: string
-  end: string
-  role: LineRole
-  text: string
-}
+/** ── 자동화 (벤치마킹 → 새 랭킹 쇼츠 제작) ───────────────── */
 
 export interface StudioConfig {
+  /** 벤치마킹할 참고 영상 링크 */
   url: string
   title: string
   channel: string
-  templateId: TemplateId
-  genreId: GenreId
-  hook: string
-  clipStart: string
-  clipEnd: string
-  autoHighlight: boolean
-  burnSubtitles: boolean
-  translateTo: 'none' | 'en' | 'ko'
-  lines: SubtitleLine[]
+  sourceViews: number | null
+  sourceSubs: number | null
+  /** 내가 만들 랭킹 쇼츠 주제 */
+  topic: string
+  /** TOP 몇 개 */
+  count: number
+  /** 순위 항목(1위부터). 비어 있으면 Claude Code가 조사해서 채움 */
+  items: string[]
+  /** 추가 요청(선택) */
   memo: string
 }
