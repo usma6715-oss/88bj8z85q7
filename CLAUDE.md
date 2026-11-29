@@ -143,9 +143,24 @@ ffmpeg -i backend/output/<slug>_vertical.mp4 -vf "ass=backend/work/<slug>.ass" \
 
 ## 7. 배포
 
-- `main` push → `.github/workflows/deploy.yml` 이 `npm ci && npm run build` 후 Pages 배포.
-- Pages: **Settings → Pages → Source: GitHub Actions**.
+- 현재 상태: **`gh-pages` 브랜치에 빌드 산출물이 올라가 있음.** 저장소 Settings → Pages 에서
+  Source를 `Deploy from a branch` → `gh-pages` / `(root)` 로 한 번 지정하면 라이브가 열린다.
+- Actions 자동 배포 YAML은 `docs/github-pages-workflow.yml` 에 있다(`.github/workflows/` 에 없음 —
+  Pickle의 GitHub 연동이 `workflows` 권한이 없어 대신 올리지 못했기 때문). 옮기는 방법:
+
+```bash
+mkdir -p .github/workflows && cp docs/github-pages-workflow.yml .github/workflows/deploy.yml
+git add .github/workflows/deploy.yml && git commit -m "ci: Pages 자동 배포" && git push
+```
+  이후 Settings → Pages → Source를 `GitHub Actions` 로 바꾸면 `main` push 만으로 자동 배포된다.
 - `vite.config.ts` 의 `base: './'` 는 유지할 것. 저장소 이름이 바뀌어도 자산 경로가 깨지지 않게 하는 장치다.
+- 수동 배포(브랜치 방식 유지 시):
+
+```bash
+npm run build && rm -rf /tmp/gh-pages && mkdir /tmp/gh-pages && cp -r dist/* /tmp/gh-pages/
+touch /tmp/gh-pages/.nojekyll && cd /tmp/gh-pages && git init -b gh-pages \
+  && git add -A && git commit -m build && git push -f <remote> gh-pages
+```
 
 ## 8. 자주 쓰는 명령
 

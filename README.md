@@ -98,7 +98,7 @@ npm run preview   # 빌드 결과 미리보기
 
 ```
 shorts-viral-finder/
-├─ .github/workflows/deploy.yml   # GitHub Pages 자동 배포 (main push 시)
+├─ docs/github-pages-workflow.yml # GitHub Pages 자동 배포 YAML (.github/workflows/ 로 복사해 사용)
 ├─ CLAUDE.md                      # 클로드코드용 프로젝트 컨텍스트 / 다음 단계 가이드
 ├─ index.html
 ├─ vite.config.ts                 # base: './' (어떤 서브패스 배포에도 안전)
@@ -124,14 +124,28 @@ shorts-viral-finder/
 
 ## 🚀 GitHub Pages 배포
 
-`.github/workflows/deploy.yml` 이 `main` 브랜치 push 시 자동으로 빌드·배포합니다.
+이 저장소는 **`gh-pages` 브랜치에 빌드 결과물이 이미 올라가 있습니다.**
+GitHub에서 아래 한 번만 지정하면 바로 사이트가 열립니다.
 
-저장소 → **Settings → Pages → Build and deployment → Source: GitHub Actions** 만 확인하면 됩니다.
-(최초 1회 `gh api repos/usma6715-oss/Short-viral-finder/pages -X POST -f build_type=workflow` 로도 켤 수 있습니다.)
+> **Settings → Pages → Build and deployment → Source: `Deploy from a branch` → Branch: `gh-pages` / `(root)` → Save**
+
+1~2분 뒤 <https://usma6715-oss.github.io/Short-viral-finder/> 가 열립니다.
+
+### (선택) Actions 자동 배포로 전환
+
+워크플로우 파일 내용은 **`docs/github-pages-workflow.yml`** 에 그대로 들어 있습니다.
+Pickle의 GitHub 연동에는 `workflows` 권한이 없어 이 파일만 대신 올릴 수 없었습니다. PC에서 한 번만 옮겨 주세요.
+
+```bash
+mkdir -p .github/workflows && cp docs/github-pages-workflow.yml .github/workflows/deploy.yml
+git add .github/workflows/deploy.yml && git commit -m "ci: Pages 자동 배포" && git push origin main
+```
+
+그 다음 **Settings → Pages → Source: `GitHub Actions`** 로 바꾸면, 이후부터는 `main` push 만으로 자동 배포됩니다.
+(이후 `gh-pages` 브랜치는 지워도 됩니다.)
 
 ```bash
 git add -A && git commit -m "..." && git push origin main   # → 자동 배포
-```
 
 ---
 
