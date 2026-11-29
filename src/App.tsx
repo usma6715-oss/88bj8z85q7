@@ -362,7 +362,7 @@ export default function App() {
                   className={`seg-item inline-flex items-center gap-1.5 ${tab === 'all' ? 'seg-item-active' : ''}`}
                 >
                   <SearchIcon className="h-3.5 w-3.5" />
-                  전체 {isDemo ? DEMO_VIDEOS.length : apiResults?.length ?? 0}
+                  전체 {isDemo ? DEMO_VIDEOS.filter((v) => v.region === filters.region).length : apiResults?.length ?? 0}
                 </button>
                 <button
                   type="button"

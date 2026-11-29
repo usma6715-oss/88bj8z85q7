@@ -451,7 +451,7 @@ export default function Studio({ config, onChange, onToast, onGoFinder }: Props)
                 {/* 하단 자막 */}
                 <div className="mt-auto pt-2">
                   <p className="text-center text-[10px] font-extrabold leading-snug text-white drop-shadow-[0_2px_4px_rgba(0,0,0,1)]">
-                    {config.lines.find((l) => l.role === 'hook')?.text ?? config.hook ?? ''}
+                    {(config.lines.find((l) => l.role === 'body')?.text || config.lines.find((l) => l.role === 'hook')?.text || config.hook || '').slice(0, 34)}
                   </p>
                 </div>
               </div>
