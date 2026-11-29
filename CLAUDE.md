@@ -26,6 +26,7 @@ Node 20+ / npm 10+ 기준. `node_modules`, `dist` 는 커밋하지 않습니다.
 
 ## 3. 기술 스택 & 규칙
 
+- 상단 메뉴 이름: `finder` 뷰 = **꿀통 찾기**, `studio` 뷰 = **자동화** (코드 식별자는 그대로).
 - 사이트 이름은 **혁이 자동화**, 로고는 `Icons.tsx` 의 `SpongeLogo`(노란 주방 스펀지, 파비콘도 같은 도안).
 - **링크를 아는 사람만 쓰는 개인용 사이트**: `index.html` 의 `robots`/`googlebot` noindex 메타를 지우지 말 것.
   (GitHub Pages 무료 플랜은 접근 제한이 없으므로 검색 노출 차단이 현실적인 최대치)

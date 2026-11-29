@@ -17,7 +17,7 @@ export default function Header({ view, onViewChange, hasApiKey, onOpenSettings, 
           <SpongeLogo className="h-9 w-9 shrink-0 drop-shadow-[0_4px_10px_rgba(250,204,21,0.25)]" />
           <div className="leading-tight">
             <h1 className="text-[15px] font-extrabold tracking-tight text-white">혁이 자동화</h1>
-            <p className="text-[10.5px] font-medium tracking-wide text-zinc-500">쇼츠 떡상 파인더 · 제작 스튜디오</p>
+            <p className="text-[10.5px] font-medium tracking-wide text-zinc-500">쇼츠 꿀통 찾기 · 자동화</p>
           </div>
         </div>
 
@@ -28,7 +28,7 @@ export default function Header({ view, onViewChange, hasApiKey, onOpenSettings, 
             className={`seg-item inline-flex items-center gap-1.5 ${view === 'finder' ? 'seg-item-active' : ''}`}
           >
             <SearchIcon className="h-3.5 w-3.5" />
-            떡상 파인더
+            꿀통 찾기
           </button>
           <button
             type="button"
@@ -36,7 +36,7 @@ export default function Header({ view, onViewChange, hasApiKey, onOpenSettings, 
             className={`seg-item inline-flex items-center gap-1.5 ${view === 'studio' ? 'seg-item-active' : ''}`}
           >
             <ScissorsIcon className="h-3.5 w-3.5" />
-            제작 스튜디오
+            자동화
           </button>
         </nav>
 

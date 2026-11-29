@@ -85,7 +85,7 @@ export default function Studio({ config, onChange, onToast, onGoFinder }: Props)
             </span>
             <h2 className="text-[14px] font-extrabold text-white">소스 영상</h2>
             <button type="button" onClick={onGoFinder} className="ml-auto text-[11px] font-semibold text-zinc-400 hover:text-rose-300">
-              떡상 파인더에서 고르기 →
+              꿀통 찾기에서 고르기 →
             </button>
           </div>
 
@@ -371,7 +371,7 @@ export default function Studio({ config, onChange, onToast, onGoFinder }: Props)
             type="button"
             onClick={() => {
               onChange({ ...defaultStudioConfig() })
-              onToast('스튜디오를 처음 상태로 되돌렸습니다')
+              onToast('자동화 설정을 처음 상태로 되돌렸습니다')
             }}
             className="text-[11px] font-semibold text-zinc-500 hover:text-rose-300"
           >

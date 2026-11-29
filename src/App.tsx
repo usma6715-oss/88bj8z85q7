@@ -396,7 +396,7 @@ export default function App() {
       hook: prev.hook.trim() === '' ? video.title.slice(0, 40) : prev.hook,
     }))
     setView('studio')
-    showToast('제작 스튜디오로 이동했습니다 — 링크와 제목이 채워졌어요')
+    showToast('자동화 탭으로 이동했습니다 — 링크와 제목이 채워졌어요')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -615,7 +615,7 @@ export default function App() {
               className="inline-flex items-center gap-1 hover:text-rose-300"
             >
               <ScissorsIcon className="h-3 w-3" />
-              제작 스튜디오
+              자동화
             </button>
             <a
               href="https://github.com/usma6715-oss/Short-viral-finder"
