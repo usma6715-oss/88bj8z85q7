@@ -9,6 +9,8 @@ import {
   formatRelativeDate,
   multiplier,
   multiplierTone,
+  outlierScore,
+  viewsPerHour,
 } from '../lib/format'
 import { ExternalIcon, NoteIcon, ScissorsIcon, StarIcon } from './Icons'
 import { Thumb } from './ShortCard'
@@ -29,6 +31,7 @@ interface Props {
   onToggleFavorite: (video: ShortVideo) => void
   onMemoChange: (id: string, memo: string) => void
   onMakeShort: (video: ShortVideo) => void
+  onPreview: (video: ShortVideo) => void
 }
 
 export default function ShortTable({
@@ -40,6 +43,7 @@ export default function ShortTable({
   onToggleFavorite,
   onMemoChange,
   onMakeShort,
+  onPreview,
 }: Props) {
   const [openId, setOpenId] = useState<string | null>(null)
 
@@ -60,7 +64,7 @@ export default function ShortTable({
   return (
     <div className="card overflow-hidden">
       <div className="overflow-x-auto scroll-thin">
-        <table className="w-full min-w-[860px] border-collapse text-left">
+        <table className="w-full min-w-[1040px] border-collapse text-left">
           <thead>
             <tr className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] text-zinc-500">
               <th className="w-10 px-3 py-2 text-center font-semibold">#</th>
@@ -68,7 +72,9 @@ export default function ShortTable({
               <th className="px-3 py-2 font-semibold">채널</th>
               <SortHead label="구독자" keyName="subs" className="w-20" />
               <SortHead label="조회수" keyName="views" className="w-24" />
-              <SortHead label="떡상 배수" keyName="multiplier" className="w-24" />
+              <SortHead label="평균 대비" keyName="outlier" className="w-24" />
+              <SortHead label="구독자 대비" keyName="multiplier" className="w-24" />
+              <SortHead label="시간당" keyName="vph" className="w-20" />
               <SortHead label="참여율" keyName="engagement" className="w-20" />
               <SortHead label="업로드" keyName="newest" className="w-24" />
               <th className="w-28 px-3 py-2 text-center font-semibold">액션</th>
@@ -78,6 +84,9 @@ export default function ShortTable({
             {videos.map((video, index) => {
               const m = multiplier(video)
               const tone = multiplierTone(m)
+              const o = outlierScore(video)
+              const oTone = multiplierTone(o)
+              const vph = viewsPerHour(video)
               const isOpen = openId === video.id
               const memo = memos[video.id] ?? ''
               return (
@@ -88,9 +97,14 @@ export default function ShortTable({
                     <td className="px-3 py-2 text-center text-[11px] font-bold text-zinc-600">{index + 1}</td>
                     <td className="max-w-[340px] px-3 py-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-10 w-16 shrink-0 overflow-hidden rounded-md">
+                        <button
+                          type="button"
+                          onClick={() => onPreview(video)}
+                          className="h-10 w-16 shrink-0 overflow-hidden rounded-md"
+                          title="바로 재생 · 상세"
+                        >
                           <Thumb video={video} />
-                        </div>
+                        </button>
                         <div className="min-w-0">
                           <p className="line-clamp-2 font-semibold leading-snug text-zinc-100" title={video.title}>
                             {video.title}
@@ -108,9 +122,15 @@ export default function ShortTable({
                     <td className="px-3 py-2 text-right font-semibold tabular-nums text-zinc-100">
                       {formatCount(video.viewCount)}
                     </td>
-                    <td className={`px-3 py-2 text-right font-extrabold tabular-nums ${TONE_TEXT[tone]}`}>
-                      {tone === 'fire' ? '🔥 ' : ''}
+                    <td className={`px-3 py-2 text-right font-extrabold tabular-nums ${TONE_TEXT[oTone]}`}>
+                      {oTone === 'fire' ? '🔥 ' : ''}
+                      {formatMultiplier(o)}
+                    </td>
+                    <td className={`px-3 py-2 text-right font-bold tabular-nums ${TONE_TEXT[tone]}`}>
                       {formatMultiplier(m)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums text-zinc-300">
+                      {vph == null ? '-' : formatCount(Math.round(vph))}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-emerald-300/90">
                       {formatPercent(engagementRate(video))}
@@ -159,7 +179,7 @@ export default function ShortTable({
                   {isOpen && (
                     <tr className="border-b border-white/[0.04] bg-black/20">
                       <td />
-                      <td colSpan={8} className="px-3 py-3">
+                      <td colSpan={10} className="px-3 py-3">
                         <textarea
                           value={memo}
                           onChange={(e) => onMemoChange(video.id, e.target.value)}

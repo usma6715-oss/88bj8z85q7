@@ -1,5 +1,15 @@
 import type { FavoriteEntry, ShortVideo } from '../types'
-import { engagementRate, formatDate, formatMultiplier, formatPercent, multiplier } from './format'
+import {
+  channelAgeDays,
+  engagementRate,
+  formatDate,
+  formatDuration,
+  formatMultiplier,
+  formatPercent,
+  multiplier,
+  outlierScore,
+  viewsPerHour,
+} from './format'
 
 function escapeCell(value: string | number): string {
   const s = String(value ?? '')
@@ -22,8 +32,12 @@ export function buildCsv(videos: ShortVideo[], opts: CsvOptions): string {
     '조회수',
     '좋아요',
     '댓글',
-    '떡상배수',
+    '채널평균대비',
+    '구독자대비',
+    '시간당조회수',
     '참여율',
+    '길이',
+    '채널나이(일)',
     '업로드일',
     '즐겨찾기',
     '영상링크',
@@ -32,6 +46,8 @@ export function buildCsv(videos: ShortVideo[], opts: CsvOptions): string {
 
   const rows = videos.map((v, i) => {
     const m = multiplier(v)
+    const o = outlierScore(v)
+    const vph = viewsPerHour(v)
     return [
       i + 1,
       v.title,
@@ -40,8 +56,12 @@ export function buildCsv(videos: ShortVideo[], opts: CsvOptions): string {
       v.viewCount,
       v.likeCount,
       v.commentCount,
+      o == null ? '' : formatMultiplier(o),
       m == null ? '' : formatMultiplier(m),
+      vph == null ? '' : Math.round(vph),
       formatPercent(engagementRate(v)),
+      formatDuration(v.durationSec),
+      channelAgeDays(v) ?? '',
       formatDate(v.publishedAt),
       opts.favorites[v.id] ? 'Y' : '',
       `https://www.youtube.com/shorts/${v.id}`,

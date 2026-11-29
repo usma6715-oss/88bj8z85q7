@@ -6,6 +6,46 @@ export function multiplier(v: Pick<ShortVideo, 'viewCount' | 'subscriberCount'>)
   return v.viewCount / v.subscriberCount
 }
 
+/**
+ * 채널 평균 대비 배수(아웃라이어 점수) = 조회수 ÷ 채널 영상당 평균 조회수.
+ * 구독자 대비 배수보다 "이 채널에서 유독 터진 영상"을 더 정확히 골라냄.
+ */
+export function outlierScore(v: Pick<ShortVideo, 'viewCount' | 'channelAvgViews'>): number | null {
+  if (!v.channelAvgViews || v.channelAvgViews <= 0) return null
+  return v.viewCount / v.channelAvgViews
+}
+
+/** 시간당 조회수(VPH). 업로드 1시간 미만은 1시간으로 계산 */
+export function viewsPerHour(v: Pick<ShortVideo, 'viewCount' | 'publishedAt'>): number | null {
+  const t = new Date(v.publishedAt).getTime()
+  if (!Number.isFinite(t)) return null
+  const hours = Math.max((Date.now() - t) / 3_600_000, 1)
+  return v.viewCount / hours
+}
+
+/** 채널 개설 후 경과 일수 */
+export function channelAgeDays(v: Pick<ShortVideo, 'channelCreatedAt'>): number | null {
+  if (!v.channelCreatedAt) return null
+  const t = new Date(v.channelCreatedAt).getTime()
+  if (!Number.isFinite(t)) return null
+  return Math.max(Math.floor((Date.now() - t) / 86_400_000), 0)
+}
+
+export function formatChannelAge(days: number | null): string {
+  if (days == null) return '-'
+  if (days < 30) return `${days}일차`
+  if (days < 365) return `${Math.floor(days / 30)}개월차`
+  return `${trimZero((days / 365).toFixed(1))}년차`
+}
+
+/** 63 → "1:03" */
+export function formatDuration(sec?: number): string {
+  if (!sec || sec <= 0) return ''
+  const m = Math.floor(sec / 60)
+  const s = `${sec % 60}`.padStart(2, '0')
+  return `${m}:${s}`
+}
+
 /** 참여율 = (좋아요 + 댓글) ÷ 조회수 */
 export function engagementRate(
   v: Pick<ShortVideo, 'likeCount' | 'commentCount' | 'viewCount'>,
@@ -130,7 +170,9 @@ export const REGION_LABELS = {
 } as const
 
 export const SORT_LABELS = {
-  multiplier: '떡상 배수순',
+  outlier: '채널 평균 대비순',
+  multiplier: '구독자 대비순',
+  vph: '시간당 조회수순',
   views: '조회수순',
   subs: '구독자 적은 순',
   newest: '최신순',

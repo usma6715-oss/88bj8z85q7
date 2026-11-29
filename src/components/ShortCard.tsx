@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import type { ShortVideo } from '../types'
 import {
+  channelAgeDays,
   engagementRate,
   formatCount,
+  formatDuration,
   formatMultiplier,
   formatPercent,
   formatRelativeDate,
   multiplier,
   multiplierTone,
+  outlierScore,
+  viewsPerHour,
 } from '../lib/format'
-import { ExternalIcon, NoteIcon, PlayIcon, ScissorsIcon, StarIcon } from './Icons'
+import { NoteIcon, PlayIcon, ScissorsIcon, StarIcon } from './Icons'
 
 const GRADIENTS = [
   'from-rose-500/35 via-orange-500/20 to-amber-400/10',
@@ -89,14 +93,28 @@ interface Props {
   onToggleFavorite: (video: ShortVideo) => void
   onMemoChange: (id: string, memo: string) => void
   onMakeShort: (video: ShortVideo) => void
+  onPreview: (video: ShortVideo) => void
 }
 
-export default function ShortCard({ video, memo, isFavorite, onToggleFavorite, onMemoChange, onMakeShort }: Props) {
+export default function ShortCard({
+  video,
+  memo,
+  isFavorite,
+  onToggleFavorite,
+  onMemoChange,
+  onMakeShort,
+  onPreview,
+}: Props) {
   const [memoOpen, setMemoOpen] = useState(false)
   const m = multiplier(video)
-  const tone = multiplierTone(m)
+  const o = outlierScore(video)
+  // 대표 배지는 채널 평균 대비(더 정확) → 없으면 구독자 대비
+  const headline = o ?? m
+  const tone = multiplierTone(headline)
   const engagement = engagementRate(video)
-  const url = `https://www.youtube.com/shorts/${video.id}`
+  const vph = viewsPerHour(video)
+  const age = channelAgeDays(video)
+  const duration = formatDuration(video.durationSec)
 
   return (
     <article className="group card flex flex-col overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.05] hover:shadow-xl hover:shadow-black/40">
@@ -104,11 +122,15 @@ export default function ShortCard({ video, memo, isFavorite, onToggleFavorite, o
         <Thumb video={video} className="transition duration-500 group-hover:scale-[1.03]" />
 
         <div className="absolute left-2 top-2 flex items-center gap-1">
-          <span className={`badge ${TONE_CLASS[tone]} px-2 py-1 text-[11.5px]`}>
+          <span
+            className={`badge ${TONE_CLASS[tone]} px-2 py-1 text-[11.5px]`}
+            title={o != null ? '채널 영상당 평균 조회수 대비 배수' : '구독자 대비 조회수 배수'}
+          >
             <span aria-hidden>🔥</span>
-            {formatMultiplier(m)}
+            {formatMultiplier(headline)}
+            <span className="text-[9.5px] font-semibold opacity-80">{o != null ? '평균 대비' : '구독자 대비'}</span>
           </span>
-          {m != null && m >= 10 && (
+          {headline != null && headline >= 10 && (
             <span className="badge bg-black/60 text-[10px] text-amber-200">아웃라이어</span>
           )}
         </div>
@@ -117,18 +139,25 @@ export default function ShortCard({ video, memo, isFavorite, onToggleFavorite, o
           참여율 {formatPercent(engagement)}
         </span>
 
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100"
-          aria-label="유튜브에서 보기"
+        {duration && (
+          <span className={`absolute right-2 ${video.thumbnailUrl ? 'bottom-2' : 'bottom-8'}`}>
+            <span className=" rounded bg-black/75 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-white">
+            {duration}
+            </span>
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => onPreview(video)}
+          className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
+          aria-label="바로 재생"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12px] font-bold text-black">
-            <ExternalIcon className="h-3.5 w-3.5" />
-            유튜브에서 보기
+            <PlayIcon className="h-3.5 w-3.5" />
+            바로 재생 · 상세
           </span>
-        </a>
+        </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
@@ -144,6 +173,11 @@ export default function ShortCard({ video, memo, isFavorite, onToggleFavorite, o
           <span className="shrink-0 text-[11px] text-zinc-500">
             구독자 {video.subscriberCount == null ? '비공개' : formatCount(video.subscriberCount)}
           </span>
+          {age != null && age <= 180 && (
+            <span className="badge shrink-0 bg-emerald-500/15 text-[9.5px] text-emerald-300" title={`채널 개설 ${age}일차`}>
+              신생
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.06] bg-black/25 px-2 py-1.5">
@@ -151,13 +185,13 @@ export default function ShortCard({ video, memo, isFavorite, onToggleFavorite, o
             <p className="text-[10px] text-zinc-500">조회수</p>
             <p className="text-[12px] font-bold text-zinc-100">{formatCount(video.viewCount)}</p>
           </div>
-          <div className="border-x border-white/[0.06] text-center">
-            <p className="text-[10px] text-zinc-500">좋아요</p>
-            <p className="text-[12px] font-bold text-zinc-100">{formatCount(video.likeCount)}</p>
+          <div className="border-x border-white/[0.06] text-center" title="업로드 후 시간당 평균 조회수">
+            <p className="text-[10px] text-zinc-500">시간당</p>
+            <p className="text-[12px] font-bold text-zinc-100">{vph == null ? '-' : formatCount(Math.round(vph))}</p>
           </div>
-          <div className="text-center">
-            <p className="text-[10px] text-zinc-500">댓글</p>
-            <p className="text-[12px] font-bold text-zinc-100">{formatCount(video.commentCount)}</p>
+          <div className="text-center" title="조회수 ÷ 구독자 수">
+            <p className="text-[10px] text-zinc-500">구독자 대비</p>
+            <p className="text-[12px] font-bold text-zinc-100">{formatMultiplier(m)}</p>
           </div>
         </div>
 

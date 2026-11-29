@@ -26,6 +26,10 @@ Node 20+ / npm 10+ 기준. `node_modules`, `dist` 는 커밋하지 않습니다.
 
 ## 3. 기술 스택 & 규칙
 
+- 사이트 이름은 **혁이 자동화**, 로고는 `Icons.tsx` 의 `SpongeLogo`(노란 주방 스펀지, 파비콘도 같은 도안).
+- **링크를 아는 사람만 쓰는 개인용 사이트**: `index.html` 의 `robots`/`googlebot` noindex 메타를 지우지 말 것.
+  (GitHub Pages 무료 플랜은 접근 제한이 없으므로 검색 노출 차단이 현실적인 최대치)
+
 - **Vite 5 + React 18 + TypeScript(strict) + Tailwind CSS 3** — UI 라이브러리·상태관리 라이브러리 **추가 금지**(의존성 최소 유지).
 - 모든 사용자 노출 문구는 **한국어**. 코드 식별자는 영어.
 - 스타일은 `src/index.css` 의 `@layer components` 유틸 클래스(`card`, `btn-primary`, `btn-ghost`, `field`, `seg`, `chip`, `badge`)를 우선 재사용.
@@ -42,6 +46,7 @@ Node 20+ / npm 10+ 기준. `node_modules`, `dist` 는 커밋하지 않습니다.
 | `svf.viewMode.v1` | `card` \| `table` |
 | `svf.filters.v1` | 마지막 필터(검색어 제외) |
 | `svf.studio.v1` | 제작 스튜디오 설정 전체 |
+| `svf.quota.v1` | `{ day, units }` 오늘(태평양 시간) 이 브라우저에서 쓴 API 할당량 추정치 |
 
 ## 4. 디렉터리 맵
 
@@ -66,9 +71,13 @@ src/
 
 1. `searchShorts({apiKey, query, region, period})` — `search.list`(maxResults=50, order=viewCount,
    `videoDuration=short`, `regionCode`, `relevanceLanguage`, `publishedAfter`)
-2. 받은 videoId들로 `videos.list`(snippet, statistics, contentDetails) → **60초 초과 컷 제외**
-3. 채널 ID unique → `channels.list`(statistics) → 구독자 수(비공개면 `null`)
-4. 클라이언트에서 추가 필터(구독자/조회수/배수/기간/키워드) + 정렬
+2. 받은 videoId들로 `videos.list`(snippet, statistics, contentDetails) → **3분(181초) 초과 컷 제외** (2024.10부터 쇼츠 최대 3분)
+3. 채널 ID unique → `channels.list`(snippet, statistics) → 구독자 수(비공개면 `null`), 채널 영상당 평균 조회수(총조회수÷영상수), 채널 개설일
+4. 클라이언트에서 추가 필터(구독자/조회수/배수/기간/채널 나이) + 정렬. 실시간 결과에는 제목 글자 필터를 걸지 않음(YouTube가 이미 키워드로 고른 결과)
+5. `nextPageToken` 으로 "쇼츠 50개 더 찾기"(검색 1회 = 100 units 추가)
+
+지표: **채널 평균 대비**(`outlierScore`, 기본 정렬) · 구독자 대비(`multiplier`) · 시간당 조회수(`viewsPerHour`) · 참여율.
+"채널" 탭은 결과를 채널 단위로 묶어 보여주며 추가 API 호출이 없다.
 
 > 할당량: 검색 1회 = 100 units, 영상·채널 조회 1 unit. 하루 10,000 units.
 > 지역/기간 변경 시 자동 재검색하므로 남용 금지. 새 기능이 API를 추가 호출하면 이 비용을 반드시 계산할 것.

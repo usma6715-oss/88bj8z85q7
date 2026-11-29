@@ -2,9 +2,9 @@
 
 export type Region = 'KR' | 'US'
 export type Period = '24h' | '7d' | '30d' | '90d' | 'all'
-export type SortKey = 'multiplier' | 'views' | 'newest' | 'engagement' | 'subs'
+export type SortKey = 'outlier' | 'multiplier' | 'vph' | 'views' | 'newest' | 'engagement' | 'subs'
 export type ViewMode = 'card' | 'table'
-export type Tab = 'all' | 'favorites'
+export type Tab = 'all' | 'channels' | 'favorites'
 export type AppView = 'finder' | 'studio'
 
 /** 떡상 파인더가 다루는 쇼츠 한 건 */
@@ -23,6 +23,28 @@ export interface ShortVideo {
   subscriberCount: number | null
   region: Region
   demo?: boolean
+  /** 재생 시간(초). 예전 즐겨찾기 스냅샷에는 없을 수 있음 */
+  durationSec?: number
+  /** 채널 영상 1개당 평균 조회수 = 채널 총조회수 ÷ 영상 수 */
+  channelAvgViews?: number | null
+  /** 채널 개설일(ISO) */
+  channelCreatedAt?: string | null
+  /** 채널 전체 영상 수 */
+  channelVideoCount?: number | null
+}
+
+/** 결과를 채널 단위로 묶은 요약 (채널 파인더 탭) */
+export interface ChannelSummary {
+  channelId: string
+  channelName: string
+  subscriberCount: number | null
+  channelAvgViews: number | null
+  channelCreatedAt: string | null
+  channelVideoCount: number | null
+  hits: ShortVideo[]
+  totalViews: number
+  bestOutlier: number | null
+  bestMultiplier: number | null
 }
 
 export interface FavoriteEntry {
@@ -40,6 +62,8 @@ export interface Filters {
   minViews: number
   /** 0 = 전체 */
   minMultiplier: number
+  /** 채널 개설 후 최대 일수. 0 = 전체 */
+  maxChannelAgeDays: number
   sort: SortKey
 }
 

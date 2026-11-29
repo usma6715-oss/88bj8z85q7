@@ -34,6 +34,14 @@ const MULT_OPTIONS = [
   { value: 50, label: '구독자 대비 50배+' },
 ]
 
+const CHANNEL_AGE_OPTIONS = [
+  { value: 0, label: '채널 나이 전체' },
+  { value: 30, label: '개설 1개월 이내' },
+  { value: 90, label: '개설 3개월 이내' },
+  { value: 180, label: '개설 6개월 이내' },
+  { value: 365, label: '개설 1년 이내' },
+]
+
 export default function FilterPanel({
   filters,
   onChange,
@@ -51,7 +59,8 @@ export default function FilterPanel({
     filters.maxSubs !== 0,
     filters.minViews !== 0,
     filters.minMultiplier !== 0,
-    filters.sort !== 'multiplier',
+    filters.maxChannelAgeDays !== 0,
+    filters.sort !== 'outlier',
   ].filter(Boolean).length
 
   return (
@@ -159,7 +168,7 @@ export default function FilterPanel({
       </div>
 
       {/* 세부 필터 */}
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         <label className="block">
           <span className="label">구독자 규모</span>
           <select
@@ -198,6 +207,21 @@ export default function FilterPanel({
             onChange={(e) => onChange({ minMultiplier: Number(e.target.value) })}
           >
             {MULT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="label">채널 나이</span>
+          <select
+            className="select-field w-full"
+            value={filters.maxChannelAgeDays}
+            onChange={(e) => onChange({ maxChannelAgeDays: Number(e.target.value) })}
+          >
+            {CHANNEL_AGE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>

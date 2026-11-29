@@ -197,9 +197,38 @@ const SEEDS: DemoSeed[] = [
   },
 ]
 
+/** 데모 채널 정보: 영상당 평균 조회수 / 채널 나이(일) / 영상 수 */
+const DEMO_CHANNELS: Record<string, { avgViews: number; ageDays: number; videoCount: number }> = {
+  '@예능쟁이': { avgViews: 61_000, ageDays: 140, videoCount: 88 },
+  '@민수페페': { avgViews: 38_000, ageDays: 75, videoCount: 41 },
+  '@랭킹긁': { avgViews: 240_000, ageDays: 410, videoCount: 160 },
+  '@랭킹강': { avgViews: 310_000, ageDays: 690, videoCount: 230 },
+  '@썰툰.zip': { avgViews: 9_500, ageDays: 32, videoCount: 19 },
+  '@해외반응.zip': { avgViews: 120_000, ageDays: 260, videoCount: 120 },
+  '@꿀팁왕': { avgViews: 410_000, ageDays: 1_480, videoCount: 520 },
+  '@한조각': { avgViews: 4_100, ageDays: 18, videoCount: 9 },
+  '@레전드댓글': { avgViews: 52_000, ageDays: 300, videoCount: 140 },
+  '@RankLab': { avgViews: 95_000, ageDays: 220, videoCount: 77 },
+  '@DailyFacts': { avgViews: 21_000, ageDays: 60, videoCount: 35 },
+  '@ReactionHub': { avgViews: 260_000, ageDays: 900, videoCount: 310 },
+  '@ShortTips': { avgViews: 480_000, ageDays: 1_900, videoCount: 640 },
+}
+
+function demoDuration(id: string): number {
+  let h = 0
+  for (let i = 0; i < id.length; i += 1) h = (h * 31 + id.charCodeAt(i)) % 10_007
+  return 14 + (h % 160)
+}
+
 export function getDemoVideos(): ShortVideo[] {
   const now = Date.now()
   return SEEDS.map((seed) => ({
+    durationSec: demoDuration(seed.id),
+    channelAvgViews: DEMO_CHANNELS[seed.channelName]?.avgViews ?? null,
+    channelCreatedAt: DEMO_CHANNELS[seed.channelName]
+      ? new Date(now - DEMO_CHANNELS[seed.channelName].ageDays * 86_400_000).toISOString()
+      : null,
+    channelVideoCount: DEMO_CHANNELS[seed.channelName]?.videoCount ?? null,
     id: seed.id,
     title: seed.title,
     channelId: `demo-ch-${seed.channelName.replace(/[^a-zA-Z0-9가-힣]/g, '')}`,

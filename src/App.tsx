@@ -6,22 +6,29 @@ import ShortCard from './components/ShortCard'
 import ShortTable from './components/ShortTable'
 import Studio from './components/Studio'
 import SettingsModal from './components/SettingsModal'
+import ChannelList from './components/ChannelList'
+import PreviewModal from './components/PreviewModal'
 import { DemoBanner, EmptyState, ErrorState, FirstSearchCta, LoadingGrid } from './components/States'
-import { DownloadIcon, GridIcon, ListIcon, ScissorsIcon, SearchIcon, StarIcon } from './components/Icons'
+import { DownloadIcon, GridIcon, ListIcon, ScissorsIcon, SearchIcon, StarIcon, UsersIcon } from './components/Icons'
 import { getDemoVideos } from './data/demo'
 import { defaultStudioConfig } from './data/studio'
 import { buildCsv, csvFilename, downloadCsv } from './lib/csv'
 import {
+  channelAgeDays,
   engagementRate,
   formatCount,
   formatMultiplier,
   multiplier,
+  outlierScore,
   publishedAfterDate,
+  viewsPerHour,
 } from './lib/format'
+import { DAILY_QUOTA, addQuotaUsed, readQuotaUsed } from './lib/quota'
 import { STORAGE_KEYS, readJson, readString, removeKey, writeJson, writeString } from './lib/storage'
 import { YouTubeApiError, searchShorts } from './lib/youtube'
 import type {
   AppView,
+  ChannelSummary,
   FavoriteEntry,
   Filters,
   ShortVideo,
@@ -40,12 +47,56 @@ const DEFAULT_FILTERS: Filters = {
   maxSubs: 0,
   minViews: 0,
   minMultiplier: 0,
-  sort: 'multiplier',
+  maxChannelAgeDays: 0,
+  sort: 'outlier',
+}
+
+/** 결과를 채널 단위로 묶어 "떡상 중인 채널" 순으로 정렬 */
+function summarizeChannels(list: ShortVideo[]): ChannelSummary[] {
+  const map = new Map<string, ChannelSummary>()
+  for (const v of list) {
+    const key = v.channelId || v.channelName
+    let ch = map.get(key)
+    if (!ch) {
+      ch = {
+        channelId: key,
+        channelName: v.channelName,
+        subscriberCount: v.subscriberCount,
+        channelAvgViews: v.channelAvgViews ?? null,
+        channelCreatedAt: v.channelCreatedAt ?? null,
+        channelVideoCount: v.channelVideoCount ?? null,
+        hits: [],
+        totalViews: 0,
+        bestOutlier: null,
+        bestMultiplier: null,
+      }
+      map.set(key, ch)
+    }
+    ch.hits.push(v)
+    ch.totalViews += v.viewCount
+    const o = outlierScore(v)
+    const m = multiplier(v)
+    if (o != null && (ch.bestOutlier == null || o > ch.bestOutlier)) ch.bestOutlier = o
+    if (m != null && (ch.bestMultiplier == null || m > ch.bestMultiplier)) ch.bestMultiplier = m
+  }
+  return [...map.values()]
+    .map((ch) => ({ ...ch, hits: [...ch.hits].sort((a, b) => b.viewCount - a.viewCount) }))
+    .sort(
+      (a, b) =>
+        b.hits.length - a.hits.length ||
+        (b.bestOutlier ?? b.bestMultiplier ?? 0) - (a.bestOutlier ?? a.bestMultiplier ?? 0),
+    )
 }
 
 function sortVideos(list: ShortVideo[], sort: SortKey): ShortVideo[] {
   const copy = [...list]
   switch (sort) {
+    case 'outlier':
+      return copy.sort(
+        (a, b) => (outlierScore(b) ?? multiplier(b) ?? -1) - (outlierScore(a) ?? multiplier(a) ?? -1),
+      )
+    case 'vph':
+      return copy.sort((a, b) => (viewsPerHour(b) ?? 0) - (viewsPerHour(a) ?? 0))
     case 'views':
       return copy.sort((a, b) => b.viewCount - a.viewCount)
     case 'subs':
@@ -93,6 +144,10 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<'key' | 'guide'>('key')
   const [toast, setToast] = useState<string | null>(null)
+  const [nextPageToken, setNextPageToken] = useState<string | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [quotaUsed, setQuotaUsed] = useState<number>(() => readQuotaUsed())
+  const [preview, setPreview] = useState<ShortVideo | null>(null)
 
   const isDemo = apiKey.trim() === ''
   const toastTimer = useRef<number | null>(null)
@@ -130,27 +185,35 @@ export default function App() {
   const filtersRef = useRef(filters)
   filtersRef.current = filters
 
+  // "더 불러오기"가 같은 검색 조건으로 이어지도록 마지막 검색어를 기억
+  const lastQuery = useRef('')
+
   const runSearch = useCallback(
     async (queryOverride?: string) => {
       const key = apiKey.trim()
       if (!key) return
       const token = ++searchToken.current
       const current = filtersRef.current
+      const query = queryOverride ?? current.query
       setLoading(true)
       setError(null)
       try {
         const result = await searchShorts({
           apiKey: key,
-          query: queryOverride ?? current.query,
+          query,
           region: current.region,
           period: current.period,
         })
+        setQuotaUsed(addQuotaUsed(result.unitsUsed))
         if (token !== searchToken.current) return
+        lastQuery.current = query
         setApiResults(result.videos)
+        setNextPageToken(result.nextPageToken)
         setLastSearchAt(new Date())
       } catch (e) {
         if (token !== searchToken.current) return
         setApiResults([])
+        setNextPageToken(null)
         setError(
           e instanceof YouTubeApiError
             ? e.message
@@ -162,6 +225,35 @@ export default function App() {
     },
     [apiKey],
   )
+
+  const loadMore = useCallback(async () => {
+    const key = apiKey.trim()
+    if (!key || !nextPageToken || loadingMore) return
+    const token = searchToken.current
+    const current = filtersRef.current
+    setLoadingMore(true)
+    try {
+      const result = await searchShorts({
+        apiKey: key,
+        query: lastQuery.current,
+        region: current.region,
+        period: current.period,
+        pageToken: nextPageToken,
+      })
+      setQuotaUsed(addQuotaUsed(result.unitsUsed))
+      if (token !== searchToken.current) return
+      setApiResults((prev) => {
+        const seen = new Set((prev ?? []).map((v) => v.id))
+        return [...(prev ?? []), ...result.videos.filter((v) => !seen.has(v.id))]
+      })
+      setNextPageToken(result.nextPageToken)
+      showToast(`쇼츠 ${result.videos.length}개를 더 불러왔습니다`)
+    } catch (e) {
+      showToast(e instanceof YouTubeApiError ? e.message : '더 불러오기에 실패했습니다')
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [apiKey, nextPageToken, loadingMore, showToast])
 
   // 키가 처음 연결되면 한 번 자동 검색 (StrictMode 중복 호출 방지 가드 포함)
   const didAutoSearch = useRef(false)
@@ -198,9 +290,18 @@ export default function App() {
     const after = publishedAfterDate(filters.period)
     const base = tab === 'favorites' ? favoriteList : source
 
+    // 실시간 결과는 이미 YouTube가 키워드(제목·설명·태그)로 골라 준 것이므로
+    // 제목 글자 일치로 한 번 더 거르면 멀쩡한 결과가 사라진다 → 데모·즐겨찾기에서만 글자 필터
+    const textFilter = isDemo || tab === 'favorites'
+    const maxAge = filters.maxChannelAgeDays ?? 0
+
     const list = base.filter((video) => {
-      if (tab === 'all' && video.region !== filters.region) return false
-      if (q && !`${video.title} ${video.channelName}`.toLowerCase().includes(q)) return false
+      if (tab !== 'favorites' && video.region !== filters.region) return false
+      if (q && textFilter && !`${video.title} ${video.channelName}`.toLowerCase().includes(q)) return false
+      if (maxAge > 0) {
+        const age = channelAgeDays(video)
+        if (age == null || age > maxAge) return false
+      }
       if (filters.maxSubs > 0 && (video.subscriberCount == null || video.subscriberCount > filters.maxSubs)) {
         return false
       }
@@ -214,7 +315,12 @@ export default function App() {
     })
 
     return sortVideos(list, filters.sort)
-  }, [filters, favoriteList, source, tab])
+  }, [filters, favoriteList, source, tab, isDemo])
+
+  const channelSummaries = useMemo(
+    () => (tab === 'channels' ? summarizeChannels(visible) : []),
+    [tab, visible],
+  )
 
   const favFlags = useMemo(
     () => Object.fromEntries(Object.keys(favorites).map((id) => [id, true])) as Record<string, boolean>,
@@ -259,6 +365,7 @@ export default function App() {
       setApiKey('')
       removeKey(STORAGE_KEYS.apiKey)
       setApiResults(null)
+      setNextPageToken(null)
       setError(null)
       setTab('all')
       setFilters((prev) => ({ ...prev, region: 'KR' }))
@@ -301,7 +408,7 @@ export default function App() {
           lastSearchAt
             ? lastSearchAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
             : ''
-        } 갱신`
+        } 갱신 · 오늘 할당량 약 ${quotaUsed.toLocaleString('ko-KR')} / ${DAILY_QUOTA.toLocaleString('ko-KR')} units`
 
   /* ── 렌더 ─────────────────────────────────── */
   return (
@@ -368,6 +475,15 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setTab('channels')}
+                  className={`seg-item inline-flex items-center gap-1.5 ${tab === 'channels' ? 'seg-item-active' : ''}`}
+                  title="결과를 채널별로 묶어 떡상 중인 채널 찾기"
+                >
+                  <UsersIcon className="h-3.5 w-3.5" />
+                  채널
+                </button>
+                <button
+                  type="button"
                   onClick={() => setTab('favorites')}
                   className={`seg-item inline-flex items-center gap-1.5 ${tab === 'favorites' ? 'seg-item-active' : ''}`}
                 >
@@ -423,6 +539,8 @@ export default function App() {
                 onReset={resetFilters}
                 resetLabel={tab === 'favorites' ? '전체 목록 보기' : '필터 초기화'}
               />
+            ) : tab === 'channels' ? (
+              <ChannelList channels={channelSummaries} onPreview={setPreview} />
             ) : viewMode === 'card' ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {visible.map((video) => (
@@ -434,6 +552,7 @@ export default function App() {
                     onToggleFavorite={toggleFavorite}
                     onMemoChange={handleMemoChange}
                     onMakeShort={handleMakeShort}
+                    onPreview={setPreview}
                   />
                 ))}
               </div>
@@ -447,14 +566,31 @@ export default function App() {
                 onToggleFavorite={toggleFavorite}
                 onMemoChange={handleMemoChange}
                 onMakeShort={handleMakeShort}
+                onPreview={setPreview}
               />
+            )}
+
+            {!isDemo && tab !== 'favorites' && !loading && nextPageToken && apiResults !== null && (
+              <div className="flex flex-col items-center gap-1 pt-1">
+                <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="btn-ghost h-10 px-5">
+                  {loadingMore ? (
+                    <>
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                      불러오는 중…
+                    </>
+                  ) : (
+                    '쇼츠 50개 더 찾기'
+                  )}
+                </button>
+                <p className="text-[10.5px] text-zinc-600">할당량 약 100 units 사용 · 같은 키워드·조건으로 다음 페이지</p>
+              </div>
             )}
 
             {visible.length > 0 && (
               <p className="pt-1 text-center text-[10.5px] leading-relaxed text-zinc-600">
-                떡상 배수 = 조회수 ÷ 구독자 수 · 참여율 = (좋아요 + 댓글) ÷ 조회수 ·{' '}
+                채널 평균 대비 = 조회수 ÷ 채널 영상당 평균 조회수 · 구독자 대비 = 조회수 ÷ 구독자 수 · 참여율 = (좋아요 + 댓글) ÷ 조회수 ·{' '}
                 {isDemo ? '현재는 데모 샘플 데이터입니다' : '데이터 출처: YouTube Data API v3'} ·{' '}
-                {formatCount(visible.reduce((a, v) => a + v.viewCount, 0))}회 조회 · 최고{' '}
+                {formatCount(visible.reduce((a, v) => a + v.viewCount, 0))}회 조회 · 구독자 대비 최고{' '}
                 {formatMultiplier(
                   Math.max(...visible.map((v) => multiplier(v) ?? 0)),
                 )}
@@ -467,7 +603,7 @@ export default function App() {
       <footer className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6">
         <div className="flex flex-col items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-[10.5px] text-zinc-600 sm:flex-row">
           <p>
-            🔥 쇼츠 떡상 파인더 — 소형 채널의 아웃라이어를 찾아 벤치마킹하는 개인용 대시보드
+            혁이 자동화 — 소형 채널의 아웃라이어 쇼츠를 찾아 벤치마킹하는 개인용 도구
           </p>
           <div className="flex items-center gap-3">
             <button
@@ -500,6 +636,8 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         onSave={handleSaveKey}
       />
+
+      <PreviewModal video={preview} onClose={() => setPreview(null)} onMakeShort={handleMakeShort} />
 
       {toast && (
         <div className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">

@@ -13,6 +13,35 @@ export function SearchIcon({ className = base }: IconProps) {
   )
 }
 
+/** 사이트 로고: 노란 주방 스펀지(아래는 초록 수세미 면). index.html 파비콘과 같은 도안 */
+export function SpongeLogo({ className = 'h-9 w-9' }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 64 64" role="img" aria-label="혁이 자동화 로고">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#1f2937" />
+      <rect x="10" y="40" width="44" height="12" rx="4" fill="#16a34a" />
+      <path d="M10 44h44M10 48h44" stroke="#15803d" strokeWidth="1.4" />
+      <rect x="10" y="13" width="44" height="31" rx="5" fill="#facc15" />
+      <rect x="10" y="13" width="44" height="6" rx="3" fill="#fde047" />
+      <ellipse cx="19" cy="25" rx="3.2" ry="2.4" fill="#ca8a04" />
+      <ellipse cx="33" cy="22.5" rx="2.2" ry="1.7" fill="#ca8a04" />
+      <ellipse cx="45" cy="27" rx="3.6" ry="2.7" fill="#ca8a04" />
+      <ellipse cx="26" cy="34" rx="2.6" ry="2" fill="#ca8a04" />
+      <ellipse cx="40" cy="36.5" rx="2" ry="1.5" fill="#ca8a04" />
+      <ellipse cx="15.5" cy="37" rx="1.6" ry="1.3" fill="#ca8a04" />
+    </svg>
+  )
+}
+
+export function UsersIcon({ className = base }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5" />
+      <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.6 3.2 2.3 3.5 5.2" />
+    </svg>
+  )
+}
+
 export function StarIcon({ className = base, filled = false }: IconProps & { filled?: boolean }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -49,4 +49,5 @@ export const STORAGE_KEYS = {
   viewMode: 'svf.viewMode.v1',
   filters: 'svf.filters.v1',
   studio: 'svf.studio.v1',
+  quota: 'svf.quota.v1',
 } as const

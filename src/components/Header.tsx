@@ -1,5 +1,5 @@
 import type { AppView } from '../types'
-import { HelpIcon, KeyIcon, ScissorsIcon, SearchIcon } from './Icons'
+import { HelpIcon, KeyIcon, ScissorsIcon, SearchIcon, SpongeLogo } from './Icons'
 
 interface Props {
   view: AppView
@@ -14,12 +14,10 @@ export default function Header({ view, onViewChange, hasApiKey, onOpenSettings, 
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-900/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 text-[17px] shadow-lg shadow-rose-500/30">
-            <span aria-hidden>🔥</span>
-          </div>
+          <SpongeLogo className="h-9 w-9 shrink-0 drop-shadow-[0_4px_10px_rgba(250,204,21,0.25)]" />
           <div className="leading-tight">
-            <h1 className="text-[15px] font-extrabold tracking-tight text-white">쇼츠 떡상 파인더</h1>
-            <p className="text-[10.5px] font-medium tracking-wide text-zinc-500">SHORTS OUTLIER FINDER</p>
+            <h1 className="text-[15px] font-extrabold tracking-tight text-white">혁이 자동화</h1>
+            <p className="text-[10.5px] font-medium tracking-wide text-zinc-500">쇼츠 떡상 파인더 · 제작 스튜디오</p>
           </div>
         </div>
 
