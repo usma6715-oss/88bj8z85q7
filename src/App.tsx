@@ -48,6 +48,8 @@ function sortVideos(list: ShortVideo[], sort: SortKey): ShortVideo[] {
   switch (sort) {
     case 'views':
       return copy.sort((a, b) => b.viewCount - a.viewCount)
+    case 'subs':
+      return copy.sort((a, b) => (a.subscriberCount ?? Number.MAX_SAFE_INTEGER) - (b.subscriberCount ?? Number.MAX_SAFE_INTEGER))
     case 'newest':
       return copy.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
     case 'engagement':

@@ -49,9 +49,10 @@ export default function ShortTable({
         type="button"
         onClick={() => onSort(keyName)}
         className={`inline-flex items-center gap-0.5 transition hover:text-white ${sort === keyName ? 'text-rose-300' : ''}`}
+        aria-label={`${label} 기준으로 정렬`}
       >
         {label}
-        <span className={`text-[9px] ${sort === keyName ? 'opacity-100' : 'opacity-0'}`}>▼</span>
+        {sort === keyName && <span className="text-[9px]">▼</span>}
       </button>
     </th>
   )
@@ -65,7 +66,7 @@ export default function ShortTable({
               <th className="w-10 px-3 py-2 text-center font-semibold">#</th>
               <th className="px-3 py-2 font-semibold">영상</th>
               <th className="px-3 py-2 font-semibold">채널</th>
-              <SortHead label="구독자" keyName="multiplier" className="w-20" />
+              <SortHead label="구독자" keyName="subs" className="w-20" />
               <SortHead label="조회수" keyName="views" className="w-24" />
               <SortHead label="떡상 배수" keyName="multiplier" className="w-24" />
               <SortHead label="참여율" keyName="engagement" className="w-20" />

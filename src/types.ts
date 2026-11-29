@@ -2,7 +2,7 @@
 
 export type Region = 'KR' | 'US'
 export type Period = '24h' | '7d' | '30d' | '90d' | 'all'
-export type SortKey = 'multiplier' | 'views' | 'newest' | 'engagement'
+export type SortKey = 'multiplier' | 'views' | 'newest' | 'engagement' | 'subs'
 export type ViewMode = 'card' | 'table'
 export type Tab = 'all' | 'favorites'
 export type AppView = 'finder' | 'studio'

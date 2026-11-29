@@ -132,6 +132,7 @@ export const REGION_LABELS = {
 export const SORT_LABELS = {
   multiplier: '떡상 배수순',
   views: '조회수순',
+  subs: '구독자 적은 순',
   newest: '최신순',
   engagement: '참여율순',
 } as const
